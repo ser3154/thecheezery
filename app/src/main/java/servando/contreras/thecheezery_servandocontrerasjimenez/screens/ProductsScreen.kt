@@ -1,6 +1,7 @@
 package servando.contreras.thecheezery_servandocontrerasjimenez.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,42 +20,49 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import org.w3c.dom.Text
 import servando.contreras.thecheezery_servandocontrerasjimenez.R
 import servando.contreras.thecheezery_servandocontrerasjimenez.domain.Product
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.unit.dp
 import servando.contreras.thecheezery_servandocontrerasjimenez.components.ProductForm
+import servando.contreras.thecheezery_servandocontrerasjimenez.viewModel.ProductsViewModel
 
 @Composable
-fun ProductsScreen(innerPadding: PaddingValues, products: List<Product>, onSaveProduct: ){
-    Column(Modifier.fillMaxWidth().padding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        ProductForm(onSaveProduct)
-        Spacer(Modifier.height(20.dp))
-        Text("Products", textAlign = TextAlign.Center, fontSize = 30.sp)
-        LazyColumn(Modifier.fillMaxWidth()) {
-           items(products){
-               product ->
-               Row() {
-                   Image(painter = painterResource(R.drawable.ic_launcher_background), contentDescription = null)
-                   Column() {
-                       Text("${product.name}")
-                       Text("${product.description}")
-                   }
-
-                   Text("$${product.price}")
-               }
-           }
+fun showProducts(viewModel: ProductsViewModel, type: String){
+    Column{
+        Text(text = type, fontSize = 24.sp)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(viewModel.productsListState){product ->
+                ProductItem(product)
+            }
         }
+    }
+}
+
+@Composable
+fun ProductItem(product: Product){
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Image(painterResource(R.drawable.muffin), contentDescription = "muffin")
+        Column(modifier = Modifier.fillMaxWidth(0.7f)) {
+            Text("${product.name}")
+            Text("${product.description}")
+        }
+        Text("$${product.price}")
     }
 }
 
 
 
-
-
 @Preview(showBackground = true)
 @Composable
-fun ProductsScreenPreview(){
-    ProductsScreen(PaddingValues(20.dp), listOf(Product(1,"Latte", 40, "", "")))
+fun ShowProductsPreview() {
+    val fakeProducts = listOf(
+        Product(1, "Muffin", 45f, "muffin", "Delicious muffin"),
+        Product(2, "Latte", 55f, "latte", "Hot latte"),
+    )
+    Column {
+        fakeProducts.forEach { product ->
+            ProductItem(product)
+        }
+    }
 }

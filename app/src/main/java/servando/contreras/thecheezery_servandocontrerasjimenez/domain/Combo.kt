@@ -1,0 +1,8 @@
+package servando.contreras.thecheezery_servandocontrerasjimenez.domain
+
+class Combo (
+    val id: Int = 0,
+    val name: String,
+    val price: Float,
+    val products: List<Product> = emptyList()
+)

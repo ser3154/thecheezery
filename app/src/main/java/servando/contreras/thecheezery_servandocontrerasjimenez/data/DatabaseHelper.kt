@@ -8,7 +8,7 @@ class DatabaseHelper(context: Context): SQLiteOpenHelper(context,DATABASE_NAME,n
 
     companion object{
         private const val DATABASE_NAME="cheezery.db"
-        private const val DATABASE_VERSION= 1
+        private const val DATABASE_VERSION= 2
     }
 
     override fun onCreate(db: SQLiteDatabase?) {
@@ -20,10 +20,34 @@ class DatabaseHelper(context: Context): SQLiteOpenHelper(context,DATABASE_NAME,n
             ${CheezeryContract.ProductsEntry.COLUMN_NAME} TEXT NOT NULL,
             ${CheezeryContract.ProductsEntry.COLUMN_IMAGE} TEXT,
             ${CheezeryContract.ProductsEntry.COLUMN_PRICE} REAL NOT NULL,
-            ${CheezeryContract.ProductsEntry.COLUMN_DESCRIPTION} TEXT
+            ${CheezeryContract.ProductsEntry.COLUMN_DESCRIPTION} TEXT,
+            ${CheezeryContract.ProductsEntry.COLUMN_TYPE} TEXT
+        )
+    """.trimIndent())
+
+
+        db?.execSQL("""
+        CREATE TABLE ${CheezeryContract.CombosEntry.TABLE_NAME} (
+            ${CheezeryContract.CombosEntry.COLUMN_ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${CheezeryContract.CombosEntry.COLUMN_NAME} TEXT NOT NULL,
+            ${CheezeryContract.CombosEntry.COLUMN_PRICE} REAL NOT NULL
+        )
+    """.trimIndent())
+
+        db?.execSQL("""
+        CREATE TABLE ${CheezeryContract.ProductsComboEntry.TABLE_NAME} (
+            ${CheezeryContract.ProductsComboEntry.COLUMN_ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${CheezeryContract.ProductsComboEntry.COLUMN_PRODUCT_ID} INTEGER NOT NULL,
+            ${CheezeryContract.ProductsComboEntry.COLUMN_COMBO_ID} INTEGER NOT NULL,
+            FOREIGN KEY (${CheezeryContract.ProductsComboEntry.COLUMN_PRODUCT_ID}) 
+                REFERENCES ${CheezeryContract.ProductsEntry.TABLE_NAME}(${CheezeryContract.ProductsEntry.COLUMN_ID}),
+            FOREIGN KEY (${CheezeryContract.ProductsComboEntry.COLUMN_COMBO_ID}) 
+                REFERENCES ${CheezeryContract.CombosEntry.TABLE_NAME}(${CheezeryContract.CombosEntry.COLUMN_ID})
         )
     """.trimIndent())
     }
+
+
 
     override fun onUpgrade(
         db: SQLiteDatabase?,

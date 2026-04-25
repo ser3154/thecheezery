@@ -1,12 +1,16 @@
 package servando.contreras.thecheezery_servandocontrerasjimenez.components
 
+
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,15 +25,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.selects.select
 import servando.contreras.thecheezery_servandocontrerasjimenez.R
 
 
 @Composable
-fun ProductForm(onSaveProduct: (name:String, price: Float, image: String, description: String)-> Unit){
+fun ProductForm(onSaveProduct: (name:String, price: Float, image: String, description: String, type: String)-> Unit){
     var name by remember {mutableStateOf("") }
     var priceField by remember { mutableStateOf("") }
     var image by remember { mutableStateOf("") }
     var description by remember{mutableStateOf("")}
+    var selectedType by remember { mutableStateOf("Hot drinks") }
+
+    val types = listOf("Hot drinks", "Cold drinks", "Salties", "Sweets")
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Add product", fontSize = 30.sp)
@@ -37,7 +45,7 @@ fun ProductForm(onSaveProduct: (name:String, price: Float, image: String, descri
         OutlinedTextField(
             value = name,
             onValueChange = {name = it},
-            label = {Text("nane")})
+            label = {Text("Name")})
 
         OutlinedTextField(
             value = priceField,
@@ -61,8 +69,18 @@ fun ProductForm(onSaveProduct: (name:String, price: Float, image: String, descri
 
         Spacer(Modifier.height(15.dp))
 
-        Button(onClick = {onSaveProduct(name, priceField.toFloatOrNull() ?: 0f, image, description)}) {
-            Text("aSave product")
+        Text("Type", fontSize = 16.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            types.forEach { type ->
+                FilterChip(selected = selectedType == type, onClick = { selectedType = type }, label = {Text(type)})
+            }
+        }
+
+        Spacer(Modifier.height(15.dp))
+
+        Button(onClick = {onSaveProduct(name, priceField.toFloatOrNull() ?: 0f, image, description, selectedType)}) {
+            Text("Save product")
         }
     }
 }
@@ -70,5 +88,5 @@ fun ProductForm(onSaveProduct: (name:String, price: Float, image: String, descri
 @Preview(showBackground = true)
 @Composable
 fun formPreview(){
-    ProductForm({name, price, image, description -> })
+    ProductForm({name, price, image, description, type -> })
 }
